@@ -1,0 +1,115 @@
+@import "tailwindcss";
+
+/* Brand theme v2. Indigo-violet base on one hue (255deg) with even lightness steps. Soft teal is for small highlights and the primary button.
+   Lavender (from the logo) is the main secondary accent. The logo's own pure teal and violet live only in the logo files. */
+@theme {
+  --color-bg: #130F22;
+  --color-bg2: #181228;
+  --color-surface: #1F1832;
+  --color-surface2: #27203C;
+  --color-line: #332B4A;
+  --color-line2: #433A5F;
+  --color-line3: #544A73;
+  --color-head: #F6F4FD;
+  --color-text: #DBD5EC;
+  --color-muted: #ACA3C7;
+  --color-dim: #9991B1;
+  --color-accent: #2DD4C4;
+  --color-accent-h: #5BE0D3;
+  --color-lav: #B79EF2;
+  --color-lav-h: #C8B4F7;
+  --color-tbc: #E9C766;
+}
+@theme inline {
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono-jb), ui-monospace, SFMono-Regular, monospace;
+}
+
+:root { color-scheme: dark; }
+html { scroll-behavior: smooth; scroll-padding-top: 80px; background: #130F22; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { font-family: var(--font-sans); }
+::selection { background: rgba(183, 158, 242, 0.35); color: #FFFFFF; }
+:focus-visible { outline: 2px solid #B79EF2; outline-offset: 2px; border-radius: 6px; }
+
+.wrap { width: 100%; max-width: 1200px; margin-inline: auto; padding-inline: 20px; }
+@media (min-width: 768px) { .wrap { padding-inline: 32px; } }
+.wrap-wide { width: 100%; max-width: 1440px; margin-inline: auto; padding-inline: 20px; }
+@media (min-width: 768px) { .wrap-wide { padding-inline: 28px; } }
+
+.panel { background: #1F1832; border: 1px solid #332B4A; border-radius: 16px; }
+.panel-h:hover { border-color: #544A73; background: #27203C; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #B79EF2; }
+.mono { font-family: var(--font-mono); }
+
+.tbc { display: inline-flex; align-items: center; white-space: nowrap; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; color: #E3C877; background: #2A243C; border: 1px solid #4A4258; }
+.illus { display: inline-flex; align-items: center; white-space: nowrap; font-family: var(--font-mono); font-size: 11.5px; font-weight: 600; padding: 3px 9px; border-radius: 6px; color: #ACA3C7; background: #27203C; border: 1px solid #544A73; }
+.tag { display: inline-flex; align-items: center; white-space: nowrap; font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 6px; color: #C4B2F5; background: rgba(183, 158, 242, 0.09); border: 1px solid rgba(183, 158, 242, 0.20); }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 16px; border-radius: 9px; font-weight: 700; font-size: 14px; white-space: nowrap; transition: background-color .15s, color .15s, border-color .15s; }
+.btn-lg { min-height: 46px; padding: 0 20px; font-size: 15px; }
+.btn-accent { background: #2DD4C4; color: #130F22; }
+.btn-accent:hover { background: #5BE0D3; }
+.btn-lav { background: #B79EF2; color: #130F22; }
+.btn-lav:hover { background: #C8B4F7; }
+.btn-line { background: transparent; color: #F6F4FD; border: 1px solid #544A73; }
+.btn-line:hover { border-color: #B79EF2; }
+
+.navlink { display: inline-flex; align-items: center; min-height: 40px; padding: 0 9px; font-size: 14px; font-weight: 600; color: #DBD5EC; border-radius: 8px; white-space: nowrap; }
+.navlink:hover { color: #FFFFFF; background: #27203C; }
+
+.hdr-one { display: none; }
+.hdr-two { display: none; }
+@media (min-width: 1360px) { .hdr-one { display: flex; } }
+@media (min-width: 768px) and (max-width: 1359.98px) { .hdr-two { display: block; } }
+
+.hero-tint {
+  background:
+    radial-gradient(46% 62% at 85% 0%, rgba(150, 130, 240, 0.14), transparent 72%),
+    radial-gradient(34% 44% at 100% 10%, rgba(45, 212, 196, 0.04), transparent 72%),
+    #130F22;
+}
+
+details.faq > summary { list-style: none; cursor: pointer; }
+details.faq > summary::-webkit-details-marker { display: none; }
+details.faq[open] .chev { transform: rotate(180deg); }
+
+input[type="checkbox"].chk { appearance: none; width: 16px; height: 16px; border: 1px solid #6B608A; border-radius: 4px; background: #130F22; display: inline-grid; place-content: center; flex-shrink: 0; }
+input[type="checkbox"].chk:checked { background: #2DD4C4; border-color: #2DD4C4; }
+input[type="checkbox"].chk:checked::after { content: ""; width: 8px; height: 5px; border-left: 2px solid #130F22; border-bottom: 2px solid #130F22; transform: rotate(-45deg) translate(1px, -1px); }
+
+/* ---------- v3 homepage style ---------- */
+.h-display { font-weight: 500; letter-spacing: -0.04em; line-height: 1.02; color: #F6F4FD; }
+.h-section { font-weight: 500; letter-spacing: -0.035em; line-height: 1.06; color: #F6F4FD; }
+.btn-glow { box-shadow: 0 10px 30px -14px rgba(45, 212, 196, 0.38); }
+.btn-arrow { display: inline-flex; width: 20px; height: 20px; align-items: center; justify-content: center; border-radius: 5px; background: #181228; color: #2DD4C4; }
+.btn-ghost { background: rgba(255, 255, 255, 0.02); color: #F6F4FD; border: 1px solid #433A5F; }
+.btn-ghost:hover { border-color: #B79EF2; }
+.card3 { background: linear-gradient(180deg, #1F1832 0%, #181228 100%); border: 1px solid #332B4A; border-radius: 20px; }
+.card3-in { background: #27203C; border: 1px solid #332B4A; border-radius: 12px; }
+.navbar { background: #181228; border: 1px solid #332B4A; border-radius: 14px; box-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.7); }
+.pill-note { display: inline-flex; align-items: center; gap: 10px; padding: 5px 12px 5px 5px; border-radius: 10px; border: 1px solid #332B4A; background: #1F1832; font-size: 13px; font-weight: 500; color: #DBD5EC; }
+.pill-note .k { font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; padding: 3px 7px; border-radius: 6px; color: #C4B2F5; background: rgba(183, 158, 242, 0.10); border: 1px solid rgba(183, 158, 242, 0.22); }
+.label3 { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #B79EF2; }
+.check-list > li { display: flex; gap: 12px; padding: 14px 0; border-top: 1px solid #332B4A; }
+.check-list > li:last-child { border-bottom: 1px solid #332B4A; }
+
+/* Static hero light: a soft indigo dawn with a lavender horizon that warms to teal at the centre. No animation. */
+.hero-light {
+  background:
+    radial-gradient(70% 46% at 50% 0%, rgba(150, 130, 240, 0.15), transparent 72%),
+    radial-gradient(48% 30% at 50% 100%, rgba(52, 38, 96, 0.55), transparent 75%),
+    #130F22;
+}
+.horizon { position: absolute; left: 50%; transform: translateX(-50%); width: min(1500px, 170vw); aspect-ratio: 3 / 1; border-radius: 50%; pointer-events: none; }
+.horizon-glow { background: radial-gradient(50% 50% at 50% 50%, rgba(150, 130, 240, 0.16), rgba(150, 130, 240, 0.06) 45%, transparent 70%); filter: blur(26px); }
+.horizon-rim { border-top: 1px solid rgba(183, 158, 242, 0.45); box-shadow: 0 -14px 60px -18px rgba(183, 158, 242, 0.28), inset 0 18px 60px -26px rgba(183, 158, 242, 0.18); -webkit-mask-image: linear-gradient(90deg, transparent 6%, #000 34%, #000 66%, transparent 94%); mask-image: linear-gradient(90deg, transparent 6%, #000 34%, #000 66%, transparent 94%); }
+.horizon-core { position: absolute; left: 50%; transform: translateX(-50%); width: 460px; height: 90px; border-radius: 50%; background: radial-gradient(50% 50% at 50% 50%, rgba(94, 224, 209, 0.22), rgba(150, 130, 240, 0.08) 58%, transparent 76%); filter: blur(14px); pointer-events: none; }
+.glow-panel { box-shadow: 0 -30px 80px -44px rgba(150, 130, 240, 0.22), 0 40px 90px -34px rgba(0, 0, 0, 0.7); }
+details.faq3 > summary { list-style: none; cursor: pointer; }
+details.faq3 > summary::-webkit-details-marker { display: none; }
+details.faq3[open] .plus-v { transform: scaleY(0); }
+.plus-v { transform-box: fill-box; transform-origin: center; }
+
+/* Headline accent: soft teal to lavender, echoing the logo. Upright text. */
+.grad-text { background-image: linear-gradient(90deg, #5EE0D1 0%, #B79EF2 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
