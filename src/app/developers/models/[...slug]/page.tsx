@@ -5,7 +5,7 @@ import { CopyChip } from "@/components/CopyChip"
 import { ModelLogo, ProviderLogo } from "@/components/ModelRow"
 import { TRADEMARK_NOTE } from "@/lib/logos"
 import { ModelTabs } from "@/components/model/ModelTabs"
-import { FEATURE_LABELS, findModel, fmtCtx, fmtDate, fmtRate, MODELS, RATES_LABEL } from "@/lib/models"
+import { FEATURE_LABELS, findModel, fmtCtx, fmtDate, MODELS, QUOTE_LABEL } from "@/lib/models"
 import { REGISTER_URL } from "@/config/site"
 
 export function generateStaticParams() {
@@ -22,18 +22,18 @@ export default async function ModelPage({ params }: { params: Promise<{ slug: st
   if (!m) notFound()
 
   const facts = [
-    ["Input price", fmtRate(m.inRate), "/ 1M model tokens"],
-    ["Output price", fmtRate(m.outRate), "/ 1M model tokens"],
-    ["Context window", fmtCtx(m.context), "tokens"],
+    ["Type", m.modality, ""],
+    ["Pricing", QUOTE_LABEL, ""],
+    ["Context window", m.context ? fmtCtx(m.context) : "Not listed", m.context ? "tokens" : ""],
     ["Max output", m.maxOutput ? fmtCtx(m.maxOutput) : "Not listed", m.maxOutput ? "tokens" : ""],
   ]
   const info = [
     ["Provider", m.provider],
     ["Released", fmtDate(m.released)],
-    ["Category", m.task],
+    ["Type", m.modality],
     ["Input", m.inputs.join(", ")],
     ["Output", m.outputs.join(", ")],
-    ["AI Compute rate", "To be confirmed"],
+    ["Pricing", QUOTE_LABEL],
   ]
 
   return (
@@ -56,7 +56,7 @@ export default async function ModelPage({ params }: { params: Promise<{ slug: st
             <h1 className="text-[30px] font-extrabold leading-tight tracking-[-0.025em] text-head md:text-[36px]">{m.name}</h1>
             <div className="mt-2.5 flex flex-wrap items-center gap-2">
               <CopyChip value={m.slug} />
-              <span className="tag">{m.task}</span>
+              <span className="tag">{m.modality}</span>
             </div>
           </div>
         </div>
@@ -77,7 +77,6 @@ export default async function ModelPage({ params }: { params: Promise<{ slug: st
           </div>
         ))}
       </div>
-      <p className="mt-2 text-[12px] text-dim">{RATES_LABEL}.</p>
 
       <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_340px]">
         <ModelTabs m={m} />

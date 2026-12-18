@@ -11,7 +11,7 @@ const SIZES = {
 }
 const RATIO = 865 / 132
 
-/* Lockup for the dark theme. Teal A mark with a violet square, "AI" in teal and "Compute" in lavender. */
+/* Lockup for the black theme. Teal A mark with a lime square, "AI" in teal and "Compute" in lime. */
 export function LogoLockup({ size = "md", attribution = false, className = "" }: Props) {
   const s = SIZES[size]
   return (

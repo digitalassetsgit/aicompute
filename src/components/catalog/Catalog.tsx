@@ -4,7 +4,7 @@ import { useSearchParams } from "next/navigation"
 import { useMemo, useState } from "react"
 import { ModelRow, ProviderLogo } from "@/components/ModelRow"
 import { TRADEMARK_NOTE } from "@/lib/logos"
-import { MODALITIES, MODELS, PROVIDERS, RATES_LABEL, summary, TASKS, type Modality, type Task } from "@/lib/models"
+import { MODELS, MODEL_MODALITIES, PROVIDERS, QUOTE_LABEL, SUPPLY_PARTNER, summary, type ModelModality } from "@/lib/models"
 
 const CONTEXT = [
   { label: "Any", min: 0 },
@@ -12,13 +12,11 @@ const CONTEXT = [
   { label: "256K or more", min: 256000 },
   { label: "1M or more", min: 1000000 },
 ]
-const PRICE = [
-  { label: "Any", max: Infinity },
-  { label: "Under $0.25", max: 0.25 },
-  { label: "Under $1", max: 1 },
-  { label: "Under $3", max: 3 },
-]
-const SORTS = ["Newest", "Lowest input rate", "Lowest output rate", "Largest context"] as const
+const SORTS = ["Featured first", "Newest", "Largest context", "Name A to Z"] as const
+const INPUTS = [
+  { label: "Image input", value: "Image" },
+  { label: "Video input", value: "Video" },
+] as const
 
 function Group({ title, children, open = true }: { title: string; children: React.ReactNode; open?: boolean }) {
   return (
@@ -48,7 +46,7 @@ function Check({ label, checked, onChange, count, icon }: { label: string; check
 function Radio({ name, label, checked, onChange }: { name: string; label: string; checked: boolean; onChange: () => void }) {
   return (
     <label className="flex min-h-[34px] cursor-pointer items-center gap-2.5 rounded-md px-1 text-[13.5px] text-text hover:text-head">
-      <input type="radio" name={name} checked={checked} onChange={onChange} className="h-4 w-4 accent-[#2DD4C4]" />
+      <input type="radio" name={name} checked={checked} onChange={onChange} className="h-4 w-4 accent-[#2DD4BF]" />
       {label}
     </label>
   )
@@ -58,41 +56,39 @@ const toggle = <T,>(arr: T[], v: T) => (arr.includes(v) ? arr.filter((x) => x !=
 
 export function Catalog() {
   const sp = useSearchParams()
-  const initTask = TASKS.find((t) => t === sp.get("task"))
+  const initMod = MODEL_MODALITIES.find((t) => t.toLowerCase() === (sp.get("type") ?? "").toLowerCase())
   const initProv = PROVIDERS.filter((p) => sp.getAll("provider").includes(p))
   const [q, setQ] = useState(sp.get("q") ?? "")
   const [provs, setProvs] = useState<string[]>(initProv)
-  const [mods, setMods] = useState<Modality[]>([])
-  const [tab, setTab] = useState<Task | "All">(initTask ?? "All")
+  const [inputs, setInputs] = useState<string[]>([])
+  const [tab, setTab] = useState<ModelModality | "All">(initMod ?? "All")
   const [ctx, setCtx] = useState(0)
-  const [price, setPrice] = useState(0)
-  const [sort, setSort] = useState<(typeof SORTS)[number]>("Newest")
+  const [sort, setSort] = useState<(typeof SORTS)[number]>("Featured first")
 
   const list = useMemo(() => {
     const ql = q.trim().toLowerCase()
     const out = MODELS.filter(
       (m) =>
-        (!ql || `${m.provider} ${m.name} ${m.slug} ${summary(m)} ${m.task}`.toLowerCase().includes(ql)) &&
-        (tab === "All" || m.task === tab) &&
+        (!ql || `${m.provider} ${m.name} ${m.slug} ${summary(m)} ${m.modality}`.toLowerCase().includes(ql)) &&
+        (tab === "All" || m.modality === tab) &&
         (provs.length === 0 || provs.includes(m.provider)) &&
-        (mods.length === 0 || mods.some((x) => m.inputs.includes(x))) &&
-        m.context >= CONTEXT[ctx].min &&
-        m.inRate < PRICE[price].max,
+        (inputs.length === 0 || inputs.some((x) => m.inputs.includes(x as "Image" | "Video"))) &&
+        (ctx === 0 || (m.context ?? 0) >= CONTEXT[ctx].min),
     )
-    if (sort === "Newest") out.sort((a, b) => b.released.localeCompare(a.released))
-    if (sort === "Lowest input rate") out.sort((a, b) => a.inRate - b.inRate)
-    if (sort === "Lowest output rate") out.sort((a, b) => a.outRate - b.outRate)
-    if (sort === "Largest context") out.sort((a, b) => b.context - a.context)
+    const idx = (m: (typeof MODELS)[number]) => MODELS.indexOf(m)
+    if (sort === "Featured first") out.sort((a, b) => Number(b.core) - Number(a.core) || idx(a) - idx(b))
+    if (sort === "Newest") out.sort((a, b) => (b.released ?? "").localeCompare(a.released ?? ""))
+    if (sort === "Largest context") out.sort((a, b) => (b.context ?? 0) - (a.context ?? 0))
+    if (sort === "Name A to Z") out.sort((a, b) => a.name.localeCompare(b.name))
     return out
-  }, [q, tab, provs, mods, ctx, price, sort])
+  }, [q, tab, provs, inputs, ctx, sort])
 
   const reset = () => {
     setQ("")
     setProvs([])
-    setMods([])
+    setInputs([])
     setTab("All")
     setCtx(0)
-    setPrice(0)
   }
 
   const filters = (
@@ -102,19 +98,14 @@ export function Catalog() {
           <Check key={p} label={p} icon={<ProviderLogo provider={p} size={20} />} checked={provs.includes(p)} onChange={() => setProvs(toggle(provs, p))} count={MODELS.filter((x) => x.provider === p).length} />
         ))}
       </Group>
-      <Group title="Input modalities">
-        {MODALITIES.map((m) => (
-          <Check key={m} label={m} checked={mods.includes(m)} onChange={() => setMods(toggle(mods, m))} count={MODELS.filter((x) => x.inputs.includes(m)).length} />
+      <Group title="Understands images or video">
+        {INPUTS.map((m) => (
+          <Check key={m.value} label={m.label} checked={inputs.includes(m.value)} onChange={() => setInputs(toggle(inputs, m.value))} count={MODELS.filter((x) => x.inputs.includes(m.value)).length} />
         ))}
       </Group>
-      <Group title="Context length">
+      <Group title="Context length (chat models)">
         {CONTEXT.map((c, i) => (
           <Radio key={c.label} name="ctx" label={c.label} checked={ctx === i} onChange={() => setCtx(i)} />
-        ))}
-      </Group>
-      <Group title="Input rate per 1M">
-        {PRICE.map((p, i) => (
-          <Radio key={p.label} name="price" label={p.label} checked={price === i} onChange={() => setPrice(i)} />
         ))}
       </Group>
       <button type="button" onClick={reset} className="mt-4 text-[13px] font-semibold text-lav hover:text-head">Reset filters</button>
@@ -133,8 +124,11 @@ export function Catalog() {
             <h1 className="text-[28px] font-extrabold tracking-[-0.025em] text-head">Models</h1>
             <span className="mono text-[13px] text-dim">{list.length} of {MODELS.length}</span>
           </div>
-          <span className="illus !whitespace-normal">{RATES_LABEL}</span>
+          <span className="illus !whitespace-normal">Pricing: {QUOTE_LABEL.toLowerCase()}</span>
         </div>
+        <p className="mt-2 max-w-[720px] text-[14.5px] leading-relaxed text-muted">
+          Chat, image, video and speech models available through {SUPPLY_PARTNER}. Featured chat models from DeepSeek, Qwen, Kimi and GLM are listed first.
+        </p>
 
         <div className="mt-5 flex flex-wrap gap-2.5">
           <label className="flex h-[40px] min-w-[220px] flex-1 items-center gap-2 rounded-[10px] border border-line2 bg-bg2 px-3 text-muted focus-within:border-lav">
@@ -164,11 +158,11 @@ export function Catalog() {
           <div className="pb-3">{filters}</div>
         </details>
 
-        <div className="mt-4 flex gap-1 overflow-x-auto border-b border-line">
-          {(["All", ...TASKS] as const).map((t) => {
-            const n = t === "All" ? MODELS.length : MODELS.filter((m) => m.task === t).length
+        <div className="mt-4 flex gap-1 overflow-x-auto border-b border-line" role="group" aria-label="Model type">
+          {(["All", ...MODEL_MODALITIES] as const).map((t) => {
+            const n = t === "All" ? MODELS.length : MODELS.filter((m) => m.modality === t).length
             return (
-              <button key={t} type="button" onClick={() => setTab(t)} className={`-mb-px shrink-0 border-b-2 px-3 py-2.5 text-[13.5px] font-semibold ${tab === t ? "border-accent text-head" : "border-transparent text-muted hover:text-head"}`}>
+              <button key={t} type="button" aria-pressed={tab === t} onClick={() => setTab(t)} className={`-mb-px shrink-0 border-b-2 px-3 py-2.5 text-[13.5px] font-semibold ${tab === t ? "border-accent text-head" : "border-transparent text-muted hover:text-head"}`}>
                 {t} <span className="mono ml-1 text-[11.5px] text-dim">{n}</span>
               </button>
             )
@@ -187,7 +181,7 @@ export function Catalog() {
           ) : null}
         </div>
         <p className="mt-4 text-[12.5px] leading-relaxed text-dim">
-          Model facts and reference list prices come from public market listings as of 1 Dec 2026. All rates are per 1M model tokens. AI Compute rates to be confirmed, and availability through AI Compute is not yet confirmed for every model.
+          Model details are as listed by {SUPPLY_PARTNER}. Pricing is provided by quote and confirmed by the team.
         </p>
         <p className="mt-2 text-[12.5px] text-dim">{TRADEMARK_NOTE}</p>
       </div>

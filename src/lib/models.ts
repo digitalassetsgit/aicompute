@@ -1,93 +1,77 @@
 import { MODEL_DATA } from "./models.data"
 
-/* Real model facts from a public market listing snapshot (see models.data.ts header).
-   Prices are reference list prices only. AI Compute's own rates are not set yet. */
+/* Model facts from the supplier model list checked 17 Dec 2026 (see models.data.ts header).
+   No prices are stored or shown. Pricing is quote on request until resale rates are set. */
 
-export const RATES_AS_OF = "1 Dec 2026"
-export const RATES_LABEL = `Reference list price as of ${RATES_AS_OF}, AI Compute rates to be confirmed`
-export const RATES_SHORT = `Reference list prices as of ${RATES_AS_OF}`
+export const MODELS_AS_OF = "17 Dec 2026"
+export const QUOTE_LABEL = "Quote on request"
+export const SUPPLY_PARTNER = "our API supply partner"
 
-export type Modality = "Text" | "Image" | "File" | "Audio" | "Video"
-export type Task = "Multimodal" | "Reasoning" | "Text" | "Code"
+export type Modality = "Text" | "Image" | "Audio" | "Video"
+export type ModelModality = "Chat" | "Image" | "Video" | "Speech"
 
-export const FEATURE_LABELS = ["Function calling", "Structured output", "Reasoning", "Image input", "File input", "Prompt caching"] as const
+export const FEATURE_LABELS = ["Function calling", "JSON mode", "Image input"] as const
 
 export type Model = {
   slug: string
   name: string
   provider: string
-  released: string
-  task: Task
+  released: string | null
+  modality: ModelModality
   inputs: Modality[]
   outputs: Modality[]
-  context: number
+  context: number | null
   maxOutput: number | null
-  inRate: number
-  outRate: number
-  cachedRate: number | null
+  core: boolean
   features: Record<(typeof FEATURE_LABELS)[number], boolean>
 }
 
 export const MODELS: Model[] = MODEL_DATA
 
-export const PROVIDERS = Array.from(new Set(MODELS.map((m) => m.provider)))
-export const TASKS: Task[] = ["Multimodal", "Reasoning", "Text", "Code"]
-export const MODALITIES: Modality[] = ["Text", "Image", "File", "Audio", "Video"]
+const PRIORITY = ["DeepSeek", "Qwen", "Moonshot AI", "Z.ai"]
+const provRank = (p: string) => (PRIORITY.includes(p) ? PRIORITY.indexOf(p) : PRIORITY.length)
+export const PROVIDERS = Array.from(new Set(MODELS.map((m) => m.provider))).sort((a, b) => provRank(a) - provRank(b) || a.localeCompare(b))
+export const MODEL_MODALITIES: ModelModality[] = ["Chat", "Image", "Video", "Speech"]
+export const MODALITIES: Modality[] = ["Text", "Image", "Audio", "Video"]
 
-export const PROVIDER_INITIALS: Record<string, string> = {
-  OpenAI: "OA",
-  Anthropic: "AN",
-  Google: "GO",
-  Mistral: "MI",
-  DeepSeek: "DS",
-  Meta: "ME",
-  Qwen: "QW",
-  xAI: "XA",
-  "Moonshot AI": "MS",
-  "Z.ai": "ZA",
-  Cohere: "CO",
-}
+export const bySlug = (slug: string) => MODELS.find((m) => m.slug === slug)
+
+/* Core chat models, in the order DeepSeek, Qwen, Kimi, GLM. */
+export const CORE_MODELS = MODELS.filter((m) => m.core)
+export const CORE_MODEL_NAMES = CORE_MODELS.map((m) => m.name)
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-export const fmtDate = (iso: string) => {
+export const fmtDate = (iso: string | null) => {
+  if (!iso) return "Not listed"
   const [y, m, d] = iso.split("-").map(Number)
   return `${d} ${MONTHS[m - 1]} ${y}`
 }
-export const fmtMonth = (iso: string) => {
+export const fmtMonth = (iso: string | null) => {
+  if (!iso) return ""
   const [y, m] = iso.split("-").map(Number)
   return `${MONTHS[m - 1]} ${y}`
 }
-export const fmtCtx = (n: number) => {
+export const fmtCtx = (n: number | null) => {
+  if (!n) return "Not listed"
   if (n >= 1_000_000) return `${parseFloat((n / 1_000_000).toFixed(2))}M`
   return `${Math.round(n / 1000)}K`
-}
-export const fmtRate = (n: number) => {
-  if (n === 0) return "$0"
-  if (n >= 0.1) return `$${n.toFixed(2)}`
-  return `$${parseFloat(n.toFixed(4))}`
 }
 export const fmtInt = (n: number) => n.toLocaleString("en-US")
 
 const list = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`)
 
-const TASK_LINE: Record<Task, string> = {
-  Multimodal: "Reads more than plain text, so it suits documents, screenshots and mixed inputs.",
-  Reasoning: "Works through a problem before it answers, which suits analysis, planning and agents.",
-  Text: "A text model for chat, writing, summaries and general tasks.",
-  Code: "Built for writing, reviewing and explaining code.",
+const MODALITY_LINE: Record<ModelModality, string> = {
+  Chat: "A chat model for conversation, writing, coding and analysis.",
+  Image: "An image model that creates or edits images from a prompt.",
+  Video: "A video model that creates short videos from a prompt.",
+  Speech: "A speech model that turns text into spoken audio.",
 }
 
-export const summary = (m: Model) =>
-  `${m.provider} model released ${fmtMonth(m.released)}. ${TASK_LINE[m.task]} Accepts ${list(m.inputs).toLowerCase()} input with a ${fmtCtx(m.context)} token context window.`
+export const summary = (m: Model) => {
+  const when = m.released ? ` released ${fmtMonth(m.released)}` : ""
+  const ctx = m.modality === "Chat" && m.context ? ` It has a ${fmtCtx(m.context)} token context window.` : ""
+  return `${m.provider} model${when}. ${MODALITY_LINE[m.modality]} Accepts ${list(m.inputs).toLowerCase()} input.${ctx}`
+}
 
 export const modelHref = (m: Model) => `/developers/models/${m.slug}`
 export const findModel = (parts: string[]) => MODELS.find((m) => m.slug === parts.map(decodeURIComponent).join("/"))
-
-export const FEATURED_SLUGS = [
-  "anthropic/claude-sonnet-5.5",
-  "openai/gpt-6.2-sol",
-  "google/gemini-4-carbon",
-  "deepseek/deepseek-v4.1-flash",
-  "mistralai/mistral-large-4-0",
-]
-export const FEATURED = FEATURED_SLUGS.map((s) => MODELS.find((m) => m.slug === s)).filter((m): m is Model => Boolean(m))

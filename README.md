@@ -22,6 +22,20 @@ npm run build && npm start
 
 Put them in `.env.local` if you need to change them. Never commit `.env` files.
 
+### Waitlist backend (PostgreSQL)
+
+The Token waitlist form at `/token` saves to PostgreSQL through `POST /api/waitlist`. It needs `DATABASE_URL`. Without it the form shows a friendly "could not save" message and nothing breaks.
+
+| Variable | Purpose |
+|---|---|
+| DATABASE_URL | Required for the waitlist. See `.env.example` for the shape |
+| WAITLIST_ADMIN_TOKEN | Optional. Switches on `GET /api/waitlist/export` (CSV). Unset means the export returns 404 |
+| WAITLIST_IP_SALT | Optional. Secret salt for the stored IP hash |
+
+Create the table once with `DATABASE_URL=postgres://... npm run db:migrate`. Full notes, the schema and an export query are in `docs/WAITLIST-BACKEND.md`.
+
+Limitation: the abuse protection is a hidden honeypot field plus an in-memory rate limit of 5 submissions per IP per 10 minutes. The counters live in one server process, reset on restart and are not shared between instances or serverless invocations, so treat them as a speed bump. Add a CDN, WAF or shared store for stronger protection.
+
 ## Notes
 
 - Model list and reference prices: `src/lib/models.data.ts`, generated from a public model list snapshot on 1 Dec 2026. AI Compute rates are still to be confirmed.

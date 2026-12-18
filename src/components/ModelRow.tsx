@@ -1,6 +1,6 @@
 import Link from "next/link"
 import { logoFor, PROVIDER_LOGO } from "@/lib/logos"
-import { fmtCtx, fmtMonth, fmtRate, modelHref, summary, type Model } from "@/lib/models"
+import { QUOTE_LABEL, fmtCtx, fmtMonth, modelHref, summary, type Model } from "@/lib/models"
 
 /* Light rounded tile so colour and black marks both read on the dark theme. */
 export function LogoTile({ src, size = 36, alt = "" }: { src?: string; size?: number; alt?: string }) {
@@ -45,7 +45,7 @@ export function ModelRow({ m }: { m: Model }) {
               <span>
                 <span className="text-muted">{m.provider}:</span> {m.name}
               </span>
-              <span className="tag">{m.task}</span>
+              <span className="tag">{m.modality}</span>{m.core ? <span className="tag">Featured</span> : null}
             </p>
             <p className="mono text-[12px] text-dim">{fmtMonth(m.released)}</p>
           </div>
@@ -54,9 +54,8 @@ export function ModelRow({ m }: { m: Model }) {
             <Meta>
               {[
                 <span key="s" className="text-dim">{m.slug}</span>,
-                <span key="c">{fmtCtx(m.context)} context</span>,
-                <span key="i"><span className="text-text">{fmtRate(m.inRate)}</span> / 1M input model tokens</span>,
-                <span key="o"><span className="text-text">{fmtRate(m.outRate)}</span> / 1M output model tokens</span>,
+                ...(m.context ? [<span key="c">{fmtCtx(m.context)} context</span>] : []),
+                <span key="p" className="font-semibold text-accent">{QUOTE_LABEL}</span>,
               ]}
             </Meta>
           </div>
