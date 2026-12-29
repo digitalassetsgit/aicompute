@@ -132,8 +132,10 @@ details.faq3[open] .plus-v { transform: scaleY(0); }
 @media (min-width: 600px) and (max-width: 899.98px) { .nav-two { display: block; } }
 @media (max-width: 599.98px) { .nav-phone { display: flex; } }
 @media (min-width: 600px) { .nav-phone-panel { display: none; } }
-@media (min-width: 900px) and (max-width: 1099.98px) { .nav-one .navlink { padding: 0 7px; font-size: 13.5px; } }
-@media (max-width: 680px) { .nav-two .navlink { padding: 0 6px; font-size: 13.5px; } }
+@media (min-width: 900px) and (max-width: 1199.98px) { .nav-one .navlink { padding: 0 4px; font-size: 12px; } .nav-one .navlink svg { display: none; } .nav-one .btn { padding: 0 8px; font-size: 12.5px; } }
+@media (min-width: 1200px) and (max-width: 1279.98px) { .nav-one .navlink { padding: 0 6px; font-size: 13px; } }
+@media (max-width: 899.98px) { .nav-two .navlink { padding: 0 4px; font-size: 12px; } .nav-two .navlink svg { display: none; } .nav-two .btn { padding: 0 10px; font-size: 13px; } }
+@media (max-width: 679.98px) { .nav-two .navlink { padding: 0 3px; font-size: 11px; } }
 .navlink[aria-current="page"] { color: #5EEAD4; background: rgba(45, 212, 191, 0.08); }
 .menu-item:hover { background: linear-gradient(90deg, rgba(45, 212, 191, 0.12), rgba(216, 251, 137, 0.12)); }
 

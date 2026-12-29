@@ -10,8 +10,8 @@ const jakarta = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin
 const mono = JetBrains_Mono({ variable: "--font-mono-jb", subsets: ["latin"], display: "swap" })
 
 export const metadata: Metadata = {
-  title: { default: "AIToken.RWA.win | The Global Marketplace for AI Compute Tokens", template: "%s | AIToken.RWA.win" },
-  description: "Browse AI models from DeepSeek, Qwen, Kimi, GLM and others, request a quote for your usage and ask for dedicated GPU capacity on AIToken.RWA.win.",
+  title: { default: "AIToken.RWA.win | The World's First AI Compute Token Exchange", template: "%s | AIToken.RWA.win" },
+  description: "The global exchange for AI Compute Tokens, GPU infrastructure, AI models and tokenized compute rights. Buy, list, trade, partner and distribute through one global marketplace.",
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

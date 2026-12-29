@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "AIToken.RWA.win",
     short_name: "AIToken.RWA.win",
-    description: "The Global Marketplace for AI Compute Tokens.",
+    description: "The World's First AI Compute Token Exchange. One Global Exchange. All AI Compute Tokens.",
     start_url: "/",
     display: "browser",
     background_color: "#07080A",

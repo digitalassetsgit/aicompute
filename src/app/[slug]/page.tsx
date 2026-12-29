@@ -3,7 +3,7 @@ import { notFound } from "next/navigation"
 import { PageStub } from "@/components/PageStub"
 import { PAGES, pageBySlug } from "@/config/pages"
 
-const BUILT = new Set(["", "buy", "list", "wholesale", "developers", "suppliers"])
+const BUILT = new Set(["", "buy", "list", "wholesale", "developers", "suppliers", "markets", "partners", "book", "about"])
 
 export const dynamicParams = false
 

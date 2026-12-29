@@ -73,7 +73,7 @@ export function ReviewList({ rows }: { rows: [string, ReactNode][] }) {
 export const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim())
 
 /* Sends only when NEXT_PUBLIC_AITOKEN_FORMS_ENDPOINT is set. In this staging it is unset, so nothing leaves the browser. */
-export async function submitForm(kind: "buyer-quote" | "supplier-listing" | "wholesale-rfq", payload: unknown): Promise<"preview" | "sent" | "error"> {
+export async function submitForm(kind: "buyer-quote" | "supplier-listing" | "wholesale-rfq" | "meeting-request" | "partner-application", payload: unknown): Promise<"preview" | "sent" | "error"> {
   if (!FORMS_ENDPOINT) return "preview"
   try {
     const res = await fetch(FORMS_ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind, payload }) })
